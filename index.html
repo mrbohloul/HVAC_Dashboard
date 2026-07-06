@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HVAC Minor Renovations Guidance Dashboard</title>
+<style>
+:root{
+  --navy:#12355B;
+  --blue:#1565C0;
+  --green:#2E7D32;
+  --gold:#F9A825;
+  --purple:#6A1B9A;
+  --red:#B71C1C;
+  --bg:#F4F7FB;
+  --line:#D6DEE6;
+  --muted:#607D8B;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Segoe UI",Arial,sans-serif;
+  color:#1b1f23;
+  background:var(--bg);
+}
+.header{
+  background:linear-gradient(135deg,var(--navy),#1F5F8B);
+  color:white;
+  padding:28px 36px 22px 36px;
+  box-shadow:0 3px 12px rgba(0,0,0,0.16);
+}
+.header h1{margin:0;font-size:28px;letter-spacing:.2px}
+.header p{margin:8px 0 0 0;font-size:14px;opacity:.92;line-height:1.45}
+.nav{
+  display:flex;
+  gap:8px;
+  padding:14px 28px;
+  background:white;
+  position:sticky;
+  top:0;
+  z-index:5;
+  border-bottom:1px solid var(--line);
+}
+.nav button{
+  border:0;
+  background:#EEF3F8;
+  padding:10px 16px;
+  border-radius:8px;
+  font-weight:700;
+  color:#27465F;
+  cursor:pointer;
+}
+.nav button.active{background:var(--navy);color:white}
+.page{display:none;padding:26px 34px 44px 34px}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 4px 14px rgba(18,53,91,.07);
+}
+.card h3{
+  margin:0 0 8px 0;
+  color:var(--navy);
+  font-size:15px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+.metric{font-size:30px;font-weight:800;color:#0F2F4D;margin-top:8px}
+.small{color:var(--muted);font-size:13px;line-height:1.45}
+.section-title{color:var(--navy);margin:12px 0 16px 0;font-size:22px}
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  background:white;
+  border-radius:12px;
+  overflow:hidden;
+}
+.table th{
+  background:var(--navy);
+  color:white;
+  text-align:left;
+  padding:10px;
+}
+.table td{
+  border-bottom:1px solid #E6ECF2;
+  padding:9px 10px;
+  vertical-align:middle;
+}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+}
+.done{background:#DFF3E3;color:#1B5E20}
+.progress{background:#FFF2CC;color:#8A6200}
+.planned{background:#E9EEF3;color:#455A64}
+.phase{
+  font-weight:800;
+  color:white;
+  border-radius:8px;
+  padding:5px 8px;
+  display:inline-block;
+}
+.predesign{background:#2E7D32}
+.design{background:#1565C0}
+.construction{background:#F9A825;color:#3a2a00}
+.occupancy{background:#6A1B9A}
+.topic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.topic-card{
+  background:white;
+  border-top:5px solid var(--blue);
+  border-radius:12px;
+  padding:14px;
+  min-height:155px;
+  box-shadow:0 4px 14px rgba(18,53,91,.07);
+}
+.topic-card h4{margin:0 0 8px 0;color:var(--navy)}
+.topic-card ul{margin:0;padding-left:18px;font-size:13px;line-height:1.45;color:#3d4b55}
+.footer-note{margin-top:14px;color:#647887;font-size:12px}
+.workflow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.step{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  min-width:165px;
+  flex:1;
+  box-shadow:0 4px 14px rgba(18,53,91,.07);
+}
+.step .num{
+  background:var(--navy);
+  color:white;
+  width:28px;height:28px;
+  display:inline-flex;
+  align-items:center;justify-content:center;
+  border-radius:50%;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.arrow{font-size:22px;color:#546E7A}
+.filterbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin:12px 0 14px 0;
+}
+.filter-btn{
+  border:1px solid var(--line);
+  background:#EEF3F8;
+  color:#27465F;
+  padding:8px 13px;
+  border-radius:8px;
+  font-weight:800;
+  cursor:pointer;
+}
+.filter-btn.active{background:var(--navy);color:white}
+.filter-btn.pre{border-color:#2E7D32;color:#2E7D32;background:#F4FBF5}
+.filter-btn.des{border-color:#1565C0;color:#1565C0;background:#F4F8FF}
+.filter-btn.con{border-color:#F9A825;color:#9A6500;background:#FFF8E1}
+.filter-btn.occ{border-color:#6A1B9A;color:#6A1B9A;background:#F6EEFA}
+.filterbar input{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 10px;
+  font-size:13px;
+  background:white;
+  margin-left:auto;
+}
+.legend{
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  align-items:center;
+  font-size:13px;
+  color:#334854;
+}
+.empty-box,.checked-box{
+  width:20px;
+  height:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:4px;
+  margin-right:6px;
+  vertical-align:middle;
+  font-weight:800;
+}
+.empty-box{border:2px solid #9FB0C2;background:white}
+.checked-box{background:#2E7D32;color:white;border:2px solid #2E7D32}
+.framework-cell{text-align:center}
+
+.comment-box{
+  width:100%;
+  min-width:190px;
+  min-height:44px;
+  resize:vertical;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:7px 8px;
+  font-family:"Segoe UI",Arial,sans-serif;
+  font-size:12px;
+  line-height:1.35;
+  background:#FAFCFE;
+}
+.comment-box:focus{
+  outline:2px solid #B7D4F6;
+  border-color:#1565C0;
+  background:white;
+}
+
+.framework-check{
+  width:20px;
+  height:20px;
+  cursor:pointer;
+  accent-color:#2E7D32;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:180px 1fr 1.6fr;
+  gap:12px;
+  margin-bottom:12px;
+}
+.form-grid label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:13px;
+  color:#334854;
+  font-weight:700;
+}
+.form-grid input,.form-grid select{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 10px;
+  font-size:13px;
+  background:white;
+}
+.checkbox-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+  font-size:13px;
+  color:#334854;
+}
+.action-btn,.secondary-btn,.delete-btn{
+  border:0;
+  border-radius:8px;
+  padding:9px 13px;
+  font-weight:800;
+  cursor:pointer;
+}
+.action-btn{background:var(--navy);color:white}
+.secondary-btn{background:#E9EEF3;color:#455A64}
+.delete-btn{background:#FDECEC;color:#B71C1C;padding:6px 10px;font-size:12px}
+.edit-btn{background:#E3F2FD;color:#0D47A1;padding:6px 10px;font-size:12px;border:0;border-radius:8px;font-weight:800;cursor:pointer;margin-right:4px}
+
+.move-btn{
+  border:0;
+  border-radius:7px;
+  padding:5px 8px;
+  font-weight:800;
+  cursor:pointer;
+  background:#EEF3F8;
+  color:#27465F;
+  margin-right:4px;
+}
+.move-btn:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+.action-cell{
+  white-space:nowrap;
+}
+
+@media print{
+  .nav,.form-card,.action-col{display:none}
+  .page{display:block;page-break-after:always}
+}
+@media(max-width:900px){
+  .grid,.two-col,.topic-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+  .filterbar input{margin-left:0}
+}
+@media(max-width:600px){
+  .grid,.two-col,.topic-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>HVAC Minor Renovations Guidance Development Dashboard</h1>
+  <p>Preliminary project roadmap for developing K–12 HVAC replacement guidance from CHPS, LEED v5, WELL v2, and Living Building Challenge.</p>
+</div>
+
+<div class="nav">
+  <button class="tab active" onclick="showPage('structure', this)">Guide Structure & Crosswalk</button>
+  <button class="tab" onclick="showPage('workflow', this)">Workflow & Deliverables</button>
+</div>
+
+<section id="structure" class="page active">
+  <h2 class="section-title">Guide Structure & Framework Crosswalk</h2>
+  <div class="small" style="margin-bottom:16px;">
+    Proposed sections of the HVAC Minor Renovations Guide organized by project phase. Check the framework boxes only after you review that resource.
+  </div>
+
+  <div class="topic-grid">
+    <div class="topic-card" style="border-top-color:#2E7D32;">
+      <h4>Pre-Design</h4>
+      <ul>
+        <li>Integrative design</li>
+        <li>Existing HVAC assessment</li>
+        <li>Owner priorities and constraints</li>
+        <li>Procurement and equipment planning</li>
+      </ul>
+    </div>
+    <div class="topic-card" style="border-top-color:#1565C0;">
+      <h4>Design</h4>
+      <ul>
+        <li>HVAC system selection</li>
+        <li>Ventilation and air distribution</li>
+        <li>Filtration and IAQ</li>
+        <li>Thermal comfort</li>
+        <li>Controls, monitoring, commissioning</li>
+      </ul>
+    </div>
+    <div class="topic-card" style="border-top-color:#F9A825;">
+      <h4>Construction</h4>
+      <ul>
+        <li>Construction IAQ management</li>
+        <li>Equipment removal</li>
+        <li>Refrigerant recovery</li>
+        <li>Waste management</li>
+        <li>Testing and balancing</li>
+      </ul>
+    </div>
+    <div class="topic-card" style="border-top-color:#6A1B9A;">
+      <h4>Occupancy</h4>
+      <ul>
+        <li>Post-construction IAQ</li>
+        <li>Preventive maintenance</li>
+        <li>Monitoring and controls review</li>
+        <li>Staff training</li>
+        <li>Occupant education</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+      <div>
+        <h3>Detailed Guide Structure + Framework Review Checklist</h3>
+        <div class="small" style="margin-bottom:12px;">
+          The framework columns start blank. Tick boxes only after reviewing each resource for that section/topic.
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="empty-box"></span> Not reviewed yet</span>
+        <span><span class="checked-box">✓</span> Reviewed / aligned</span>
+      </div>
+    </div>
+
+    <div class="filterbar">
+      <button class="filter-btn active" onclick="filterPhase('All', this)">All</button>
+      <button class="filter-btn pre" onclick="filterPhase('Pre-Design', this)">Pre-Design</button>
+      <button class="filter-btn des" onclick="filterPhase('Design', this)">Design</button>
+      <button class="filter-btn con" onclick="filterPhase('Construction', this)">Construction</button>
+      <button class="filter-btn occ" onclick="filterPhase('Occupancy', this)">Occupancy</button>
+      <input id="structureSearch" onkeyup="renderStructureTable()" placeholder="Search topics or purposes...">
+    </div>
+
+    <table class="table" id="structureTable"></table>
+    <div class="footer-note">Checkbox selections, comments, and added/deleted/reordered sections are saved in your browser using local storage. Moving a row clears framework checks to avoid mismatched saved data.</div>
+  </div>
+
+  <div class="card form-card" style="margin-top:18px;">
+    <h3 id="formTitle">Add New Section</h3>
+    <div class="small" style="margin-bottom:12px;">
+      Add a section if you identify another HVAC topic while reviewing the frameworks. Then tick the frameworks already reviewed for that section.
+    </div>
+    <div class="form-grid">
+      <label>Phase
+        <select id="newPhase">
+          <option>Pre-Design</option>
+          <option>Design</option>
+          <option>Construction</option>
+          <option>Occupancy</option>
+        </select>
+      </label>
+      <label>Topic
+        <input id="newTopic" placeholder="e.g., Refrigerant Management">
+      </label>
+      <label>Purpose
+        <input id="newPurpose" placeholder="Brief purpose of this section">
+      </label>
+    </div>
+    <div class="checkbox-row">
+      <label><input type="checkbox" id="fwCHPS"> CHPS</label>
+      <label><input type="checkbox" id="fwLEED"> LEED v5</label>
+      <label><input type="checkbox" id="fwWELL"> WELL v2</label>
+      <label><input type="checkbox" id="fwLBC"> LBC</label>
+      <button class="action-btn" id="saveSectionBtn" onclick="saveSectionFromForm()">Add Section</button>
+      <button class="secondary-btn" onclick="cancelEdit()">Cancel Edit</button>
+      <button class="secondary-btn" onclick="clearAllChecks()">Clear All Framework Checks</button>
+      <button class="secondary-btn" onclick="clearAllComments()">Clear All Comments</button>
+      <button class="secondary-btn" onclick="restoreDefaultRows()">Restore Default Rows</button>
+    </div>
+  </div>
+</section>
+
+<section id="workflow" class="page">
+  <h2 class="section-title">Workflow & Deliverables</h2>
+  <div class="workflow">
+    <div class="step"><div class="num">1</div><b>Review Flooring Guide</b><div class="small">Understand structure, tone, and section format.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">2</div><b>Review Frameworks</b><div class="small">CHPS, LEED v5, WELL v2, and LBC.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">3</div><b>Extract HVAC Topics</b><div class="small">Use highlighted CHPS credits as starting point.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">4</div><b>Create Crosswalk</b><div class="small">Compare overlap and divergence across frameworks.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">5</div><b>Draft Guidance</b><div class="small">Write Considerations, Guiding Principles, and Resources.</div></div>
+  </div>
+  <div class="card" style="margin-top:20px;">
+    <h3>Meeting Deliverables</h3>
+    <table class="table">
+      <tr><th>Meeting Stage</th><th>Recommended Deliverable</th><th>Status</th></tr>
+      <tr><td>Initial Check-in</td><td>Project understanding, roadmap, proposed guide structure</td><td><span class="badge done">Ready</span></td></tr>
+      <tr><td>Next Review</td><td>HVAC framework crosswalk and topic prioritization</td><td><span class="badge progress">In Progress</span></td></tr>
+      <tr><td>Draft Review</td><td>Draft sections using Flooring document format</td><td><span class="badge planned">Planned</span></td></tr>
+      <tr><td>Final Review</td><td>Revised HVAC Minor Renovations guide and checklist</td><td><span class="badge planned">Planned</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<script>
+function showPage(id, btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+const defaultRows = [
+  ["Pre-Design","Integrative Design","Align project goals with health, efficiency, and sustainability outcomes"],
+  ["Pre-Design","Existing HVAC Assessment","Document current system condition, deficiencies, and constraints"],
+  ["Pre-Design","Procurement","Plan equipment sourcing, warranties, lifecycle costs, and long-term support"],
+  ["Design","HVAC System Selection","Select systems that support performance, resilience, efficiency, and maintainability"],
+  ["Design","Ventilation","Support appropriate outdoor air ventilation and effective air distribution"],
+  ["Design","Filtration","Evaluate filter level, compatibility, pressure drop, and maintenance burden"],
+  ["Design","Thermal Comfort","Support occupant comfort through temperature, humidity, air movement, and controls"],
+  ["Design","Controls & Monitoring","Use controls and sensors to support efficient operation and troubleshooting"],
+  ["Design","Commissioning Planning","Plan verification before installation, substantial completion, and occupancy"],
+  ["Design","Refrigerants","Consider low-GWP refrigerants and responsible refrigerant management"],
+  ["Design","Acoustics","Limit mechanical noise and support classroom speech intelligibility"],
+  ["Construction","Construction IAQ Management","Protect occupied areas and HVAC systems during construction work"],
+  ["Construction","Duct Cleanliness","Protect new and existing ductwork from dust, moisture, and construction contamination"],
+  ["Construction","Equipment Removal & Waste","Manage removed equipment, materials, packaging, and disposal pathways responsibly"],
+  ["Construction","Testing & Balancing","Verify airflow, controls, sequences, and system operation"],
+  ["Occupancy","Post-Construction IAQ","Confirm readiness for occupancy after installation through cleaning, flush-out, or testing"],
+  ["Occupancy","Preventive Maintenance","Sustain HVAC performance through inspections, filter replacement, calibration, and seasonal maintenance"],
+  ["Occupancy","Monitoring & Benchmarking","Track energy, GHG, IAQ, or system performance over time"],
+  ["Occupancy","Staff Training","Transfer operational knowledge to facilities staff and occupants"]
+];
+
+let currentPhaseFilter = "All";
+let editingIndex = null;
+
+function getRows(){
+  const saved = localStorage.getItem("hvacRows");
+  if(saved){
+    try { return JSON.parse(saved); } catch(e) {}
+  }
+  localStorage.setItem("hvacRows", JSON.stringify(defaultRows));
+  return defaultRows.slice();
+}
+
+function saveRows(rows){
+  localStorage.setItem("hvacRows", JSON.stringify(rows));
+}
+
+function getChecks(){
+  try { return JSON.parse(localStorage.getItem("frameworkChecks") || "{}"); }
+  catch(e){ return {}; }
+}
+
+function saveChecks(checks){
+  localStorage.setItem("frameworkChecks", JSON.stringify(checks));
+}
+
+function rowId(index, row){
+  return index + "|" + row[0] + "|" + row[1];
+}
+
+function phaseClass(v){
+  return v==="Pre-Design" ? "predesign" : v==="Design" ? "design" : v==="Construction" ? "construction" : "occupancy";
+}
+
+function checkboxCell(index, row, framework){
+  const id = rowId(index, row) + "|" + framework;
+  const checks = getChecks();
+  const checked = checks[id] ? "checked" : "";
+  return `<input class="framework-check" type="checkbox" ${checked} onchange="toggleFrameworkCheck('${id}', this.checked)">`;
+}
+
+function toggleFrameworkCheck(id, checked){
+  const checks = getChecks();
+  checks[id] = checked;
+  saveChecks(checks);
+}
+
+function filterPhase(phase, btn){
+  currentPhaseFilter = phase;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderStructureTable();
+}
+
+
+function getComments(){
+  try { return JSON.parse(localStorage.getItem("rowComments") || "{}"); }
+  catch(e){ return {}; }
+}
+
+function saveComments(comments){
+  localStorage.setItem("rowComments", JSON.stringify(comments));
+}
+
+function escapeHTML(str){
+  return String(str || "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;");
+}
+
+function commentCell(index, row){
+  const id = rowId(index, row) + "|comment";
+  const comments = getComments();
+  const value = escapeHTML(comments[id] || "");
+  return `<textarea class="comment-box" placeholder="Add notes or questions..." oninput="updateComment('${id}', this.value)">${value}</textarea>`;
+}
+
+function updateComment(id, value){
+  const comments = getComments();
+  comments[id] = value;
+  saveComments(comments);
+}
+
+
+function renderStructureTable(){
+  const q = (document.getElementById("structureSearch")?.value || "").toLowerCase();
+  const rows = getRows();
+  const t = document.getElementById("structureTable");
+  t.innerHTML = "";
+
+  const headers = ["Phase","Topic","Purpose","CHPS","LEED v5","WELL v2","LBC","Comment","Actions"];
+  let tr = document.createElement("tr");
+  headers.forEach(h => {
+    let th = document.createElement("th");
+    th.textContent = h;
+    if(h === "Actions") th.classList.add("action-col");
+    tr.appendChild(th);
+  });
+  t.appendChild(tr);
+
+  rows.forEach((row, index) => {
+    const phaseMatch = currentPhaseFilter === "All" || row[0] === currentPhaseFilter;
+    const searchMatch = !q || (row[0] + " " + row[1] + " " + row[2]).toLowerCase().includes(q);
+    if(!phaseMatch || !searchMatch) return;
+
+    let tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><span class="phase ${phaseClass(row[0])}">${row[0]}</span></td>
+      <td>${row[1]}</td>
+      <td>${row[2]}</td>
+      <td class="framework-cell">${checkboxCell(index, row, "CHPS")}</td>
+      <td class="framework-cell">${checkboxCell(index, row, "LEED v5")}</td>
+      <td class="framework-cell">${checkboxCell(index, row, "WELL v2")}</td>
+      <td class="framework-cell">${checkboxCell(index, row, "LBC")}</td>
+      <td>${commentCell(index, row)}</td>
+      <td class="action-col action-cell">
+        <button class="move-btn" onclick="moveSection(${index}, -1)" ${index===0 ? "disabled" : ""}>↑</button>
+        <button class="move-btn" onclick="moveSection(${index}, 1)" ${index===getRows().length-1 ? "disabled" : ""}>↓</button>
+        <button class="edit-btn" onclick="editSection(${index})">Edit</button>
+        <button class="delete-btn" onclick="removeSection(${index})">Remove</button>
+      </td>
+    `;
+    t.appendChild(tr);
+  });
+}
+
+
+function saveSectionFromForm(){
+  const phase = document.getElementById("newPhase").value;
+  const topic = document.getElementById("newTopic").value.trim();
+  const purpose = document.getElementById("newPurpose").value.trim();
+
+  if(!topic || !purpose){
+    alert("Please enter both Topic and Purpose. Forms, tragically, require content.");
+    return;
+  }
+
+  const rows = getRows();
+  const row = [phase, topic, purpose];
+
+  if(editingIndex !== null){
+    rows[editingIndex] = row;
+    saveRows(rows);
+
+    const checks = getChecks();
+    const fwMap = {
+      "CHPS": document.getElementById("fwCHPS").checked,
+      "LEED v5": document.getElementById("fwLEED").checked,
+      "WELL v2": document.getElementById("fwWELL").checked,
+      "LBC": document.getElementById("fwLBC").checked
+    };
+    Object.entries(fwMap).forEach(([fw,val]) => {
+      checks[rowId(editingIndex, row) + "|" + fw] = val;
+    });
+    saveChecks(checks);
+  } else {
+    rows.push(row);
+    saveRows(rows);
+
+    const newIndex = rows.length - 1;
+    const checks = getChecks();
+    const fwMap = {
+      "CHPS": document.getElementById("fwCHPS").checked,
+      "LEED v5": document.getElementById("fwLEED").checked,
+      "WELL v2": document.getElementById("fwWELL").checked,
+      "LBC": document.getElementById("fwLBC").checked
+    };
+    Object.entries(fwMap).forEach(([fw,val]) => {
+      checks[rowId(newIndex, row) + "|" + fw] = val;
+    });
+    saveChecks(checks);
+  }
+
+  clearForm();
+  renderStructureTable();
+}
+
+function editSection(index){
+  const rows = getRows();
+  const row = rows[index];
+  editingIndex = index;
+
+  document.getElementById("newPhase").value = row[0];
+  document.getElementById("newTopic").value = row[1];
+  document.getElementById("newPurpose").value = row[2];
+
+  const checks = getChecks();
+  document.getElementById("fwCHPS").checked = !!checks[rowId(index, row) + "|CHPS"];
+  document.getElementById("fwLEED").checked = !!checks[rowId(index, row) + "|LEED v5"];
+  document.getElementById("fwWELL").checked = !!checks[rowId(index, row) + "|WELL v2"];
+  document.getElementById("fwLBC").checked = !!checks[rowId(index, row) + "|LBC"];
+
+  document.getElementById("formTitle").textContent = "Edit Section";
+  document.getElementById("saveSectionBtn").textContent = "Save Changes";
+  document.getElementById("newTopic").focus();
+}
+
+function cancelEdit(){
+  clearForm();
+}
+
+function clearForm(){
+  editingIndex = null;
+  document.getElementById("newTopic").value = "";
+  document.getElementById("newPurpose").value = "";
+  ["fwCHPS","fwLEED","fwWELL","fwLBC"].forEach(id => document.getElementById(id).checked = false);
+  document.getElementById("formTitle").textContent = "Add New Section";
+  document.getElementById("saveSectionBtn").textContent = "Add Section";
+}
+
+function moveSection(index, direction){
+  const rows = getRows();
+  const newIndex = index + direction;
+  if(newIndex < 0 || newIndex >= rows.length) return;
+
+  const temp = rows[index];
+  rows[index] = rows[newIndex];
+  rows[newIndex] = temp;
+  saveRows(rows);
+
+  // Row order changed, so clear saved checkbox mapping to prevent mismatched checks.
+  // Annoying, yes. Safer than silently lying to you.
+  localStorage.removeItem("frameworkChecks");
+  localStorage.removeItem("rowComments");
+  renderStructureTable();
+}
+
+function removeSection(index){
+  if(!confirm("Remove this section from the table?")) return;
+  const rows = getRows();
+  rows.splice(index, 1);
+  saveRows(rows);
+  // Reset checks because row indices changed. Primitive, but reliable. Humanity has built worse.
+  localStorage.removeItem("frameworkChecks");
+  localStorage.removeItem("rowComments");
+  renderStructureTable();
+}
+
+function clearAllChecks(){
+  if(confirm("Clear all framework checkbox selections?")){
+    localStorage.removeItem("frameworkChecks");
+    renderStructureTable();
+  }
+}
+
+function clearAllComments(){
+  if(confirm("Clear all row comments?")){
+    localStorage.removeItem("rowComments");
+    renderStructureTable();
+  }
+}
+
+function restoreDefaultRows(){
+  if(confirm("Restore the default section list? This will remove added sections and clear checks.")){
+    localStorage.removeItem("frameworkChecks");
+    localStorage.removeItem("rowComments");
+    localStorage.setItem("hvacRows", JSON.stringify(defaultRows));
+    renderStructureTable();
+  }
+}
+
+renderStructureTable();
+
+</script>
+</body>
+</html>
